@@ -10,7 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from config import COMPANY_NAME, COMPANY_PHONE_RAW
 from database import execute, query_all, query_one
-from database.db import use_sqlite
+from database.db import get_connection, use_sqlite
 from services.mobile_otp import send_mobile_otp_code
 
 ROLE_SUPER_ADMIN = "super_admin"
@@ -175,13 +175,14 @@ def _ensure_schema():
     global _schema_checked
     if _schema_checked:
         return
-    _schema_checked = True
-
+    # Warm connection first so runtime MySQL->SQLite fallback updates use_sqlite().
+    get_connection()
     if use_sqlite():
         _ensure_sqlite_schema()
     else:
         _ensure_mysql_schema()
     _normalize_existing_roles_and_permissions()
+    _schema_checked = True
 
 
 def _ensure_sqlite_schema():
