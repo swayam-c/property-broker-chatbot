@@ -1,0 +1,32 @@
+<div class="col-md-6 col-lg-4">
+  <div class="card property-card">
+    {% if p.primary_image %}
+    <div class="property-image-wrap">
+      <img src="{{ url_for('uploads', filename=p.primary_image) }}" alt="{{ p.property_name }}">
+    </div>
+    {% else %}
+    <div class="property-image-wrap bg-secondary d-flex align-items-center justify-content-center" style="height:220px"><i class="bi bi-building text-white fs-1"></i></div>
+    {% endif %}
+    <div class="card-body">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge badge-type text-uppercase">{{ p.display_type or p.property_type }}</span>
+        <span class="badge badge-status {% if p.listing_intent == 'rent' %}badge-rent{% else %}badge-buy{% endif %}">
+          {{ p.listing_intent|upper }}
+        </span>
+      </div>
+      <h5 class="card-title mt-2">
+        <a href="{{ url_for('public.property_detail', slug=p.slug) }}" class="text-decoration-none text-dark">
+          {{ p.property_name }}
+        </a>
+      </h5>
+      <p class="text-muted mb-1"><i class="bi bi-rulers"></i> {{ p.sq_ft|int }} sq.ft</p>
+      <p class="text-muted mb-2"><i class="bi bi-geo-alt"></i> {{ p.area_name }}, Surat</p>
+      <p class="price mb-2">₹{{ "{:,.0f}".format(p.price) }}{% if p.listing_type=='rent' %}/mo{% endif %}</p>
+      <p class="small text-muted line-clamp-2">{{ p.description or 'Premium property listing with verified details and expert support.' }}</p>
+      <div class="d-flex gap-2 mt-2">
+        <a href="{{ url_for('public.property_detail', slug=p.slug) }}" class="btn btn-sm btn-jk-primary">View Details</a>
+        <button class="btn btn-sm btn-jk-outline btn-save" data-id="{{ p.id }}"><i class="bi bi-heart"></i></button>
+      </div>
+    </div>
+  </div>
+</div>

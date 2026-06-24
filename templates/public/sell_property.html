@@ -1,0 +1,83 @@
+{% extends "public/base.html" %}
+{% block title %}Sell Your Property - {{ company_name }}{% endblock %}
+{% block content %}
+<section class="container py-5 jk-flow">
+  <header class="reveal-on-scroll mb-4">
+    <h1 class="section-title">Sell Your Property</h1>
+    <p class="text-muted mb-0">
+    Submit your sale listing details. Every submission is marked as <strong>Pending Approval</strong> and
+    becomes public only after admin verification.
+  </p>
+  </header>
+
+  <form method="POST" enctype="multipart/form-data" class="submission-form card p-4 p-lg-5 reveal-on-scroll">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <h5 class="mb-3">Owner Details (Mandatory)</h5>
+    <div class="row g-3">
+      <div class="col-md-6"><input class="form-control" name="owner_name" placeholder="Owner Name *" required></div>
+      <div class="col-md-6"><input class="form-control" name="owner_mobile" placeholder="Mobile Number *" required></div>
+      <div class="col-md-6"><input class="form-control" name="owner_alt_mobile" placeholder="Alternate Mobile Number"></div>
+      <div class="col-md-6"><input type="email" class="form-control" name="owner_email" placeholder="Email Address"></div>
+      <div class="col-12"><textarea class="form-control" name="owner_address" rows="2" placeholder="Full Residential Address *" required></textarea></div>
+    </div>
+
+    <h5 class="mt-4 mb-3">Property Details</h5>
+    <div class="row g-3">
+      <div class="col-md-6"><input class="form-control" name="property_title" placeholder="Property Title *" required></div>
+      <div class="col-md-3">
+        <select class="form-select" name="property_type" required>
+          <option value="">Property Type *</option>
+          <option value="apartment">Apartment</option>
+          <option value="flat">Flat</option>
+          <option value="villa">Villa</option>
+          <option value="bungalow">Bungalow</option>
+          <option value="plot">Plot</option>
+          <option value="commercial">Commercial</option>
+          <option value="residential">Residential</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input class="form-control" value="Sell" readonly>
+      </div>
+      <div class="col-md-3"><input class="form-control" type="number" name="bhk" min="0" placeholder="BHK"></div>
+      <div class="col-md-3"><input class="form-control" name="bungalow_number" placeholder="Bungalow Number"></div>
+      <div class="col-md-3"><input class="form-control" type="number" name="area_sq_ft" placeholder="Area (sq ft) *" required></div>
+      <div class="col-md-3"><input class="form-control" type="number" name="price" placeholder="Expected Price (INR) *" required></div>
+      <div class="col-md-4"><input class="form-control" name="city" value="Surat" placeholder="City"></div>
+      <div class="col-md-8"><input class="form-control" name="location_area" placeholder="Location / Area"></div>
+      <div class="col-12"><textarea class="form-control" name="property_address" rows="2" placeholder="Property Address *" required></textarea></div>
+      <div class="col-12"><textarea class="form-control" name="description" rows="4" placeholder="Property Description"></textarea></div>
+    </div>
+
+    <h5 class="mt-4 mb-3">Amenities</h5>
+    <div class="row g-2">
+      {% for amenity in ['Parking','Lift','Security','Power Backup','Garden','Gym','Swimming Pool','Club House','CCTV','Water Supply'] %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <label class="amenity-check">
+          <input type="checkbox" name="amenities" value="{{ amenity }}">
+          <span>{{ amenity }}</span>
+        </label>
+      </div>
+      {% endfor %}
+    </div>
+
+    <h5 class="mt-4 mb-3">Media Upload</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Property Images (Multiple)</label>
+        <input class="form-control" type="file" name="images" accept="image/*" multiple>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Property Videos (Multiple)</label>
+        <input class="form-control" type="file" name="videos" accept="video/*" multiple>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button class="btn btn-jk-accent btn-lg" type="submit">Submit For Selling</button>
+      <a href="{{ url_for('public.listings') }}" class="btn btn-outline-secondary btn-lg">Browse Listings</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

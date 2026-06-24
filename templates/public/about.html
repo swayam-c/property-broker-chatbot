@@ -1,0 +1,122 @@
+{% extends "public/base.html" %}
+{% block title %}About Us - {{ company_name }}{% endblock %}
+{% block content %}
+<section class="about-hero jk-flow py-5">
+  <div class="container">
+    <article class="about-hero-card premium-hover-card reveal-on-scroll">
+      <p class="about-kicker mb-2">About {{ company_name }}</p>
+      <h1 class="about-hero-title">A Premium Real Estate Partner You Can Trust</h1>
+      <p class="about-hero-text mb-0">
+        {{ company_name }} delivers modern, transparent, and customer-focused real estate guidance
+        for buying, selling, and renting properties across Surat.
+      </p>
+    </article>
+  </div>
+</section>
+
+<section class="container pb-5 jk-flow">
+  <article class="founder-card premium-hover-card reveal-on-scroll">
+    <img
+      src="{{ url_for('static', filename='img/founder-photo.webp') }}"
+      alt="Kalpesh Chunawala - Founder of JAKKASH Property Consultancy"
+      class="founder-photo"
+    >
+    <p class="founder-label mb-1">Founder</p>
+    <h2 class="founder-name">Kalpesh Chunawala</h2>
+    <p class="founder-role mb-0">Founder - JAKKASH Property Consultancy</p>
+
+    <blockquote class="about-quote-card">
+      <p>
+        "A property is not just a place to live; it is the foundation of dreams, security, and future generations."
+      </p>
+      <footer>- Kalpesh Chunawala</footer>
+    </blockquote>
+  </article>
+</section>
+
+<section class="container pb-5 jk-flow">
+  <div class="row g-4">
+    <div class="col-12">
+      <article class="about-info-card premium-hover-card reveal-on-scroll">
+        <div class="about-info-icon"><i class="bi bi-buildings"></i></div>
+        <div>
+          <h3>About Company</h3>
+          <p class="mb-0">
+            JAKKASH Property Consultancy is committed to helping clients find the perfect residential and
+            commercial properties with trust, transparency, and professional guidance. Our mission is to
+            simplify property buying, selling, and renting while delivering exceptional customer service.
+          </p>
+        </div>
+      </article>
+    </div>
+    <div class="col-md-6">
+      <article class="about-info-card premium-hover-card reveal-on-scroll h-100">
+        <div class="about-info-icon"><i class="bi bi-eye"></i></div>
+        <div>
+          <h3>Our Vision</h3>
+          <p class="mb-0">
+            To become the most trusted and customer-focused property consultancy in Surat.
+          </p>
+        </div>
+      </article>
+    </div>
+    <div class="col-md-6">
+      <article class="about-info-card premium-hover-card reveal-on-scroll h-100">
+        <div class="about-info-icon"><i class="bi bi-bullseye"></i></div>
+        <div>
+          <h3>Our Mission</h3>
+          <p class="mb-0">
+            To provide transparent, reliable, and professional real estate services that help clients make
+            confident property decisions.
+          </p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="about-stats-section py-5">
+  <div class="container">
+    <h2 class="section-title section-title-center">Our Growth in Numbers</h2>
+    <div class="row g-4">
+      <div class="col-6 col-lg-3">
+        <article class="about-stat-card premium-hover-card reveal-on-scroll h-100">
+          <p class="about-stat-value" data-counter="{{ about_stats.properties_listed }}" data-suffix="+">0</p>
+          <p class="about-stat-label mb-0">Properties Listed</p>
+        </article>
+      </div>
+      <div class="col-6 col-lg-3">
+        <article class="about-stat-card premium-hover-card reveal-on-scroll h-100">
+          <p class="about-stat-value" data-counter="{{ about_stats.happy_clients }}" data-suffix="+">0</p>
+          <p class="about-stat-label mb-0">Happy Clients</p>
+        </article>
+      </div>
+      <div class="col-6 col-lg-3">
+        <article class="about-stat-card premium-hover-card reveal-on-scroll h-100">
+          <p class="about-stat-value" data-counter="{{ about_stats.successful_deals }}" data-suffix="+">0</p>
+          <p class="about-stat-label mb-0">Successful Deals</p>
+        </article>
+      </div>
+      <div class="col-6 col-lg-3">
+        <article class="about-stat-card premium-hover-card reveal-on-scroll h-100">
+          <p class="about-stat-value" data-counter="{{ about_stats.years_experience }}" data-suffix="+">0</p>
+          <p class="about-stat-label mb-0">Years of Experience</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5 jk-flow">
+  <article class="about-contact-card premium-hover-card reveal-on-scroll">
+    <h3 class="mb-3">Visit Our Office</h3>
+    <p class="mb-1"><strong>{{ company_name }}</strong></p>
+    <p class="mb-1"><i class="bi bi-geo-alt text-warning"></i> {{ company_address }}</p>
+    <p class="mb-1"><i class="bi bi-telephone"></i> {{ company_phone }}</p>
+    <p class="mb-0"><i class="bi bi-envelope"></i> {{ company_email }}</p>
+  </article>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/about.js') }}"></script>
+{% endblock %}
