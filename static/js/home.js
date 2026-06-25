@@ -2,18 +2,8 @@ const smartForm = document.getElementById('smartSearchForm');
 const smartInput = document.getElementById('smartQuery');
 const smartResults = document.getElementById('smartResults');
 const smartSuggest = document.getElementById('smartSuggest');
-const nearbyButton = document.getElementById('detectLocationBtn');
-const nearbyStatus = document.getElementById('nearbyStatus');
-const nearbyResults = document.getElementById('nearbyResults');
 
 let activeIntent = '';
-let nearbyWatchId = null;
-let lastNearbyCoords = null;
-let lastNearbyUpdateAt = 0;
-let nearbyRequestInFlight = false;
-
-const TRACK_MIN_DISTANCE_METERS = 60;
-const TRACK_MIN_INTERVAL_MS = 10000;
 
 function propertyCard(p) {
   const img = p.primary_image
@@ -115,123 +105,6 @@ async function loadSuggest() {
   });
 }
 
-async function loadNearbyProperties(lat, lng) {
-  const response = await fetch(`/api/properties/nearby?lat=${lat}&lng=${lng}&radius_km=12&limit=9`);
-  const data = await response.json();
-  if (!data.success) {
-    nearbyStatus.textContent = data.error || 'Unable to load nearby properties.';
-    return;
-  }
-  if (!data.properties?.length) {
-    nearbyStatus.textContent = 'No nearby properties found within 12 km.';
-    nearbyResults.innerHTML = '';
-    return;
-  }
-  nearbyStatus.textContent = `Showing ${data.properties.length} nearby property(s).`;
-  nearbyResults.innerHTML = data.properties.map((p) => propertyCard(p)).join('');
-}
-
-function distanceMeters(lat1, lng1, lat2, lng2) {
-  const toRad = (value) => (value * Math.PI) / 180;
-  const earthRadius = 6371000;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-      Math.sin(dLng / 2) * Math.sin(dLng / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return earthRadius * c;
-}
-
-async function trackNearby(lat, lng, { force = false } = {}) {
-  const now = Date.now();
-  if (!force && lastNearbyCoords) {
-    const movedMeters = distanceMeters(
-      lastNearbyCoords.lat,
-      lastNearbyCoords.lng,
-      lat,
-      lng
-    );
-    const recentUpdate = now - lastNearbyUpdateAt < TRACK_MIN_INTERVAL_MS;
-    if (movedMeters < TRACK_MIN_DISTANCE_METERS && recentUpdate) {
-      return;
-    }
-  }
-
-  lastNearbyCoords = { lat, lng };
-  lastNearbyUpdateAt = now;
-
-  if (nearbyRequestInFlight) return;
-  nearbyRequestInFlight = true;
-  nearbyStatus.textContent = 'Tracking location and updating nearby properties...';
-  try {
-    await loadNearbyProperties(lat, lng);
-  } finally {
-    nearbyRequestInFlight = false;
-  }
-}
-
-function stopLocationTracking() {
-  if (nearbyWatchId !== null && navigator.geolocation) {
-    navigator.geolocation.clearWatch(nearbyWatchId);
-  }
-  nearbyWatchId = null;
-  if (nearbyButton) {
-    nearbyButton.innerHTML = '<i class="bi bi-geo-alt"></i> Allow Location';
-    nearbyButton.classList.remove('btn-success');
-    nearbyButton.classList.add('btn-jk-outline');
-  }
-}
-
-function startLocationTracking({ silent = false } = {}) {
-  if (!navigator.geolocation) {
-    nearbyStatus.textContent = 'Geolocation is not supported in this browser.';
-    return;
-  }
-  if (nearbyWatchId !== null) {
-    nearbyStatus.textContent = 'Live GPS tracking is already active.';
-    return;
-  }
-
-  if (!silent) nearbyStatus.textContent = 'Requesting location permission...';
-  nearbyWatchId = navigator.geolocation.watchPosition(
-    (position) => {
-      const lat = position.coords.latitude;
-      const lng = position.coords.longitude;
-      if (nearbyButton) {
-        nearbyButton.innerHTML = '<i class="bi bi-geo-fill"></i> GPS Tracking On';
-        nearbyButton.classList.remove('btn-jk-outline');
-        nearbyButton.classList.add('btn-success');
-      }
-      trackNearby(lat, lng, { force: !lastNearbyCoords });
-    },
-    (error) => {
-      if (error?.code === 1) {
-        nearbyStatus.textContent = 'Location access denied. Allow location to see nearby properties.';
-      } else if (error?.code === 2) {
-        nearbyStatus.textContent = 'Unable to detect your location. Please check GPS settings.';
-      } else {
-        nearbyStatus.textContent = 'Location request timed out. Please try again.';
-      }
-      stopLocationTracking();
-    },
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-  );
-}
-
-async function autoStartTrackingIfGranted() {
-  if (!navigator.permissions || !navigator.geolocation) return;
-  try {
-    const permission = await navigator.permissions.query({ name: 'geolocation' });
-    if (permission.state === 'granted') {
-      startLocationTracking({ silent: true });
-    }
-  } catch (_error) {
-    // Ignore browsers that do not support geolocation permission query.
-  }
-}
-
 document.querySelectorAll('.intent-tab').forEach((tab) => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.intent-tab').forEach((item) => item.classList.remove('active'));
@@ -243,8 +116,56 @@ document.querySelectorAll('.intent-tab').forEach((tab) => {
 
 smartForm?.addEventListener('submit', runSmartSearch);
 smartInput?.addEventListener('input', debounce(loadSuggest, 250));
-nearbyButton?.addEventListener('click', () => startLocationTracking());
-autoStartTrackingIfGranted();
+
+function escapeHtml(text) {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function discoverCardHTML(p) {
+  const forLabel = (p.listing_intent || '').toLowerCase() === 'rent' ? 'Rent' : 'Sale';
+  const media = listingMediaHTML(p, { height: 240, badgeText: `For ${forLabel}` });
+  const type = escapeHtml(p.display_type || p.property_type || 'Property');
+  const area = escapeHtml(p.area_name || 'Surat');
+  const name = escapeHtml(p.property_name);
+  const rentSuffix = p.listing_type === 'rent' ? '/mo' : '';
+  return `<div class="col-md-6 col-lg-4">
+    <article class="jv-property-card property-card">
+      ${media}
+      <div class="jv-property-body">
+        <h3 class="jv-property-title"><a href="/property/${p.slug}">${name}</a></h3>
+        <p class="jv-property-meta">${type} · ${area}, Surat</p>
+        <p class="jv-property-price">From ${formatINR(p.price || 0)}${rentSuffix}</p>
+        <a href="/property/${p.slug}" class="jv-link">View property</a>
+      </div>
+    </article>
+  </div>`;
+}
+
+async function loadDiscoverProperties() {
+  const grid = document.getElementById('jvDiscoverGrid');
+  if (!grid) return;
+  if (grid.querySelector('.jv-property-card')) return;
+
+  try {
+    const res = await fetch('/api/properties?sort=newest&limit=9');
+    const data = await res.json();
+    const properties = data.properties || [];
+    if (!properties.length) {
+      grid.innerHTML = '<p class="text-muted text-center col-12">New listings will appear here soon.</p>';
+      return;
+    }
+    grid.innerHTML = properties.map(discoverCardHTML).join('');
+    initListingMedia(grid);
+  } catch (_err) {
+    grid.innerHTML = '<p class="text-muted text-center col-12">Unable to load properties right now.</p>';
+  }
+}
+
+loadDiscoverProperties();
 
 document.querySelectorAll('.popular-search-chip').forEach((chip) => {
   chip.addEventListener('click', () => {

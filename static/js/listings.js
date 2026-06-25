@@ -41,14 +41,12 @@ function syncUrlFromParams(params) {
 }
 
 function cardHTML(p) {
-  const img = p.primary_image
-    ? `<div class="property-image-wrap"><img src="/uploads/${p.primary_image}" alt=""></div>`
-    : `<div class="property-image-wrap bg-secondary d-flex align-items-center justify-content-center" style="height:220px"><i class="bi bi-building text-white fs-1"></i></div>`;
+  const media = listingMediaHTML(p);
   const intent = (p.listing_intent || 'buy').toUpperCase();
   const type = p.display_type || p.property_type;
   const sqft = p.sq_ft ? Math.round(p.sq_ft) : '-';
   return `<div class="${GRID_COL_CLASS}">
-    <div class="card property-card">${img}<div class="card-body">
+    <div class="card property-card">${media}<div class="card-body">
     <div class="d-flex gap-2 mb-2">
       <span class="badge badge-type">${type}</span>
       <span class="badge badge-status ${intent === 'RENT' ? 'badge-rent' : 'badge-buy'}">${intent}</span>
@@ -108,6 +106,7 @@ async function load(options = {}) {
   noResults.classList.add('d-none');
   resultsCount.textContent = `${d.properties.length} properties found`;
   results.innerHTML = d.properties.map(cardHTML).join('');
+  initListingMedia(results);
   if (results.classList.contains('list-mode')) {
     results.querySelectorAll('.listing-card-col').forEach((col) => { col.className = LIST_COL_CLASS; });
   }

@@ -273,7 +273,7 @@
   }
 
   function initNavbarScroll() {
-    const nav = document.querySelector(".jk-navbar");
+    const nav = document.querySelector(".jk-navbar, .jv-navbar");
     if (!nav) return;
     const onScroll = () => nav.classList.toggle("nav-scrolled", window.scrollY > 24);
     onScroll();

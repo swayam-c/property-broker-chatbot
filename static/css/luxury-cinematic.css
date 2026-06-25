@@ -164,7 +164,7 @@ body.jk-luxury .btn-jk-magnetic.is-near {
 /* ——— Cinematic hero ——— */
 body.jk-luxury .jk-cinema-hero {
   position: relative;
-  min-height: 88vh;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -180,7 +180,17 @@ body.jk-luxury .cinema-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(165deg, #333238 0%, #1e1e1e 55%, #181818 100%);
+}
+
+body.jk-luxury .cinema-bg-photo {
+  position: absolute;
+  inset: -8%;
+  background:
+    linear-gradient(180deg, rgba(30, 30, 30, 0.35) 0%, rgba(30, 30, 30, 0.88) 72%, #1e1e1e 100%),
+    url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80") center / cover no-repeat;
+  transform: scale(1.08);
+  animation: jk-hero-zoom 28s var(--jk-ease-luxury) infinite alternate;
+  will-change: transform;
 }
 
 body.jk-luxury .cinema-fog {
@@ -194,6 +204,68 @@ body.jk-luxury .cinema-vignette {
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+body.jk-luxury .jk-sculpture {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(340px, 42vw);
+  height: min(420px, 50vh);
+  transform: translate(-50%, -50%);
+  perspective: 900px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+body.jk-luxury .jk-sculpture-stack {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.2s ease-out;
+}
+
+body.jk-luxury .jk-sculpture-tower {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 42%;
+  height: 62%;
+  margin-left: -21%;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(242, 140, 52, 0.22));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transform: rotateX(8deg) translateZ(40px);
+}
+
+body.jk-luxury .jk-sculpture-arch {
+  position: absolute;
+  left: 50%;
+  bottom: 52%;
+  width: 68%;
+  height: 28%;
+  margin-left: -34%;
+  border: 2px solid rgba(242, 140, 52, 0.45);
+  border-bottom: none;
+  border-radius: 120px 120px 0 0;
+  transform: translateZ(80px);
+  opacity: 0.85;
+}
+
+body.jk-luxury .jk-sculpture-base {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 78%;
+  height: 8%;
+  margin-left: -39%;
+  background: rgba(255, 255, 255, 0.06);
+  transform: rotateX(72deg) translateZ(10px);
+}
+
+@keyframes jk-hero-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1.14); }
 }
 
 body.jk-luxury .jk-cinema-hero .hero-home-inner {
@@ -246,84 +318,6 @@ body.jk-luxury .hero-logo-panel {
   border: 1px solid var(--jk-glass-border);
   backdrop-filter: blur(12px);
   padding: 1.5rem;
-}
-
-/* ——— Hero 3D property showcase ——— */
-body.jk-luxury .hero-property-3d {
-  position: relative;
-  width: min(100%, 380px);
-  perspective: 1200px;
-  opacity: 0;
-  animation: jk-text-reveal 1.6s var(--jk-ease-luxury) 1.15s forwards;
-}
-
-body.jk-luxury .hero-property-3d-frame {
-  position: relative;
-  padding: 0.65rem;
-  border: 1px solid rgba(242, 140, 52, 0.28);
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(10px);
-  border-radius: 4px;
-}
-
-body.jk-luxury .hero-property-3d-stack {
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.5s var(--jk-ease-luxury);
-  will-change: transform;
-}
-
-body.jk-luxury .hero-property-3d-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 2px;
-  transform: translateZ(24px);
-}
-
-body.jk-luxury .hero-property-3d-shine {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, transparent 42%, transparent 100%);
-  pointer-events: none;
-  transform: translateZ(30px);
-  border-radius: 2px;
-}
-
-body.jk-luxury .hero-property-3d-badge {
-  position: absolute;
-  right: -0.35rem;
-  bottom: -1.1rem;
-  width: 72px;
-  height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(30, 30, 30, 0.92);
-  border: 1px solid rgba(242, 140, 52, 0.45);
-  border-radius: 4px;
-  transform: translateZ(48px);
-}
-
-body.jk-luxury .hero-property-3d-logo {
-  width: 46px;
-  height: auto;
-  object-fit: contain;
-}
-
-body.jk-luxury .hero-property-3d::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -18px;
-  height: 28px;
-  background: rgba(0, 0, 0, 0.45);
-  filter: blur(14px);
-  transform: translateZ(-20px);
-  pointer-events: none;
 }
 
 @keyframes jk-text-reveal {
@@ -639,252 +633,31 @@ body.jk-luxury .reveal-on-scroll.is-visible {
   filter: blur(0);
 }
 
-body.jk-luxury #map,
-body.jk-luxury #propertyMap {
+body.jk-luxury #map {
   border: 1px solid var(--jk-glass-border);
   border-radius: 2px;
-}
-
-/* ——— Remaining public pages (about, services, forms, tables) ——— */
-body.jk-luxury .about-hero,
-body.jk-luxury .about-stats-section {
-  background: transparent;
-}
-
-body.jk-luxury .premium-hover-card,
-body.jk-luxury .about-stat-card,
-body.jk-luxury .about-contact-card,
-body.jk-luxury .service-card,
-body.jk-luxury .team-card,
-body.jk-luxury .featured-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--jk-glass-border);
-  border-radius: 2px;
-  color: #eceae6;
-  box-shadow: none;
-}
-
-body.jk-luxury .premium-hover-card::after {
-  display: none;
-}
-
-body.jk-luxury .premium-hover-card:hover,
-body.jk-luxury .premium-hover-card:focus-within {
-  transform: translateY(-4px);
-  border-color: rgba(242, 140, 52, 0.3);
-  box-shadow: none;
-}
-
-body.jk-luxury .about-kicker,
-body.jk-luxury .founder-label {
-  color: var(--jk-orange);
-}
-
-body.jk-luxury .about-hero-title,
-body.jk-luxury .founder-name,
-body.jk-luxury .about-info-card h3 {
-  color: #fff;
-  font-family: "Cormorant Garamond", "Montserrat", serif;
-}
-
-body.jk-luxury .about-hero-text,
-body.jk-luxury .founder-role,
-body.jk-luxury .about-info-card p,
-body.jk-luxury .about-stat-label,
-body.jk-luxury .about-contact-card p,
-body.jk-luxury .chatbot-page-lead {
-  color: rgba(255, 255, 255, 0.62);
-}
-
-body.jk-luxury .about-quote-card {
-  background: rgba(242, 140, 52, 0.08);
-  border: 1px solid rgba(242, 140, 52, 0.22);
-  border-radius: 2px;
-}
-
-body.jk-luxury .about-quote-card p {
-  color: rgba(255, 255, 255, 0.82);
-}
-
-body.jk-luxury .about-quote-card footer {
-  color: var(--jk-orange);
-}
-
-body.jk-luxury .founder-photo {
-  background: rgba(255, 255, 255, 0.06);
-  border: 4px solid rgba(242, 140, 52, 0.35);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
-}
-
-body.jk-luxury .about-info-icon {
-  background: rgba(242, 140, 52, 0.18);
-  border: 1px solid rgba(242, 140, 52, 0.35);
-  box-shadow: none;
-  color: var(--jk-orange);
-}
-
-body.jk-luxury .about-stat-value {
-  color: var(--jk-orange);
-}
-
-body.jk-luxury .service-card i,
-body.jk-luxury .service-card h6 {
-  color: #eceae6;
-}
-
-body.jk-luxury .review-comment-item {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--jk-glass-border);
-  color: #eceae6;
-}
-
-body.jk-luxury .amenity-check {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--jk-glass-border);
-  color: #eceae6;
-}
-
-body.jk-luxury .amenity-check:hover {
-  border-color: rgba(242, 140, 52, 0.35);
-}
-
-body.jk-luxury .card:not(.property-card) {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--jk-glass-border);
-  color: #eceae6;
-}
-
-body.jk-luxury .form-label,
-body.jk-luxury label {
-  color: rgba(255, 255, 255, 0.78);
-}
-
-body.jk-luxury .text-dark {
-  color: #f5f3ef !important;
-}
-
-body.jk-luxury .text-muted-small {
-  color: rgba(255, 255, 255, 0.5);
-}
-
-body.jk-luxury .btn-outline-dark,
-body.jk-luxury .btn-outline-secondary {
-  border-color: var(--jk-glass-border);
-  color: rgba(255, 255, 255, 0.78);
-  background: transparent;
-}
-
-body.jk-luxury .btn-outline-dark:hover,
-body.jk-luxury .btn-outline-secondary:hover,
-body.jk-luxury .btn-outline-dark:focus,
-body.jk-luxury .btn-outline-secondary:focus {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(242, 140, 52, 0.45);
-  color: #fff;
-}
-
-body.jk-luxury .btn-light {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--jk-glass-border);
-  color: rgba(255, 255, 255, 0.85);
-}
-
-body.jk-luxury .btn-light:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-}
-
-body.jk-luxury .table,
-body.jk-luxury .table-bordered {
-  --bs-table-color: #eceae6;
-  --bs-table-bg: transparent;
-  --bs-table-border-color: var(--jk-glass-border);
-  --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
-  --bs-table-hover-bg: rgba(255, 255, 255, 0.05);
-  color: #eceae6;
-}
-
-body.jk-luxury .table th {
-  color: #fff;
-  font-weight: 600;
-}
-
-body.jk-luxury .alert {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--jk-glass-border);
-  color: #eceae6;
-}
-
-body.jk-luxury .alert-success {
-  background: rgba(74, 222, 128, 0.1);
-  border-color: rgba(74, 222, 128, 0.28);
-  color: #d7ffe6;
-}
-
-body.jk-luxury .alert-danger {
-  background: rgba(248, 113, 113, 0.12);
-  border-color: rgba(248, 113, 113, 0.3);
-  color: #ffd8d8;
-}
-
-body.jk-luxury .alert-warning {
-  background: rgba(242, 140, 52, 0.12);
-  border-color: rgba(242, 140, 52, 0.3);
-  color: #ffe8d2;
-}
-
-body.jk-luxury .filter-actions {
-  background: #252528;
-}
-
-body.jk-luxury .chat-avatar--bot {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--jk-glass-border);
-  color: var(--jk-orange);
-  box-shadow: none;
-}
-
-body.jk-luxury .chat-messages::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-body.jk-luxury .jk-logo-footer-wrap {
-  border: 1px solid var(--jk-glass-border);
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: none;
-}
-
-body.jk-luxury .badge.bg-light,
-body.jk-luxury .badge-amenity {
-  background: rgba(242, 140, 52, 0.14) !important;
-  border: 1px solid rgba(242, 140, 52, 0.28) !important;
-  color: #f5f3ef !important;
-}
-
-body.jk-luxury main a:not(.btn):not(.nav-link):not(.navbar-brand) {
-  color: var(--jk-orange);
-}
-
-body.jk-luxury main a:not(.btn):not(.nav-link):not(.navbar-brand):hover {
-  color: #ffb066;
-}
-
-body.jk-luxury hr {
-  border-color: var(--jk-glass-border);
-  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body.jk-luxury .cinema-bg-photo,
+  body.jk-luxury .jk-sculpture-stack,
   body.jk-luxury .jk-particle,
   body.jk-luxury .hero-kicker,
   body.jk-luxury .hero-title,
   body.jk-luxury .hero-subtitle,
   body.jk-luxury .jk-cinema-hero .hero-cta-row,
-  body.jk-luxury .hero-logo-panel,
-  body.jk-luxury .hero-property-3d {
+  body.jk-luxury .hero-logo-panel {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  body.jk-luxury .jk-sculpture {
+    opacity: 0.35;
+    top: 28%;
+    width: min(260px, 70vw);
   }
 }

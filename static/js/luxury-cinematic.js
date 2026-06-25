@@ -3,6 +3,8 @@
   if (!document.body.classList.contains("jk-luxury")) return;
 
   const nav = document.querySelector(".jk-navbar");
+  const sculpture = document.getElementById("jkSculpture");
+  const sculptureStack = sculpture?.querySelector(".jk-sculpture-stack");
 
   function initNavReveal() {
     if (!nav) return;
@@ -41,22 +43,37 @@
     });
   }
 
-  function initHeroProperty3d() {
+  function initSculptureParallax() {
+    if (!sculptureStack || reduceMotion) return;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    window.addEventListener("mousemove", (e) => {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      targetX = (e.clientX - cx) / cx * 6;
+      targetY = (e.clientY - cy) / cy * 4;
+    }, { passive: true });
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.06;
+      currentY += (targetY - currentY) * 0.06;
+      sculptureStack.style.transform = `rotateY(${currentX}deg) rotateX(${4 + currentY * 0.25}deg)`;
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  function initHeroParallax() {
     if (reduceMotion) return;
-    const root = document.getElementById("heroProperty3d");
-    const stack = root?.querySelector(".hero-property-3d-stack");
-    if (!root || !stack) return;
-
-    root.addEventListener("mousemove", (e) => {
-      const rect = root.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width - 0.5;
-      const py = (e.clientY - rect.top) / rect.height - 0.5;
-      stack.style.transform = `rotateY(${px * 10}deg) rotateX(${py * -8}deg) translateZ(0)`;
-    });
-
-    root.addEventListener("mouseleave", () => {
-      stack.style.transform = "";
-    });
+    const photo = document.querySelector(".cinema-bg-photo");
+    if (!photo) return;
+    window.addEventListener("scroll", () => {
+      const y = Math.min(window.scrollY * 0.18, 120);
+      photo.style.transform = `scale(1.1) translate3d(0, ${y}px, 0)`;
+    }, { passive: true });
   }
 
   function initCardTilt() {
@@ -76,6 +93,7 @@
 
   initNavReveal();
   initMagneticButtons();
-  initHeroProperty3d();
+  initSculptureParallax();
+  initHeroParallax();
   initCardTilt();
 })();

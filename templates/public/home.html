@@ -1,107 +1,175 @@
-﻿{% extends "public/base.html" %}
+{% extends "public/base.html" %}
+{% from "public/_listing_media.html" import render_listing_media %}
 {% block title %}{{ company_name }} - Premium Properties in Surat{% endblock %}
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/property-hero.css') }}" rel="stylesheet">
+{% endblock %}
 {% block content %}
-<section class="jk-hero hero-home jk-cinema-hero">
-  <div class="cinema-bg" aria-hidden="true">
-    <div class="cinema-fog"></div>
-    <div class="cinema-vignette"></div>
+<section class="property-hero" id="propertyHero" aria-label="Property showcase hero">
+
+  <div class="property-hero__mode-toggle" role="tablist" aria-label="View mode">
+    <button class="property-hero__mode-btn is-active" data-mode="split" role="tab" aria-selected="true">Split View</button>
+    <button class="property-hero__mode-btn" data-mode="cinema" role="tab" aria-selected="false">Cinema</button>
   </div>
-  <div class="container position-relative z-1 py-5 hero-home-inner">
-    <div class="row align-items-center g-4">
-      <div class="col-lg-8">
-        <span class="hero-kicker">Premium Real Estate in Surat</span>
-        <h1 class="hero-title">Your Dream Property Awaits</h1>
-        <p class="hero-subtitle">
-          Buy, sell, and rent premium residential and commercial properties across Surat with
-          trusted guidance from JAKKASH PROPERTY CONSULTANCY.
-        </p>
-        <div class="d-flex flex-wrap gap-2 mt-4 hero-cta-row">
-          <a href="{{ url_for('public.listings') }}" class="btn btn-jk-accent btn-lg">Explore Properties</a>
-          <a href="{{ url_for('public.sell_property') }}" class="btn btn-jk-outline btn-lg">Sell Your Property</a>
+
+  <div class="property-hero__grid">
+
+    <div class="property-hero__panel property-hero__panel--exterior is-visible">
+      <div class="property-hero__video-wrap">
+        <video class="property-hero__video" autoplay muted loop playsinline preload="auto">
+          <source src="{{ url_for('static', filename='videos/hero-exterior.mp4') }}" type="video/mp4">
+        </video>
+      </div>
+      <div class="property-hero__shade"></div>
+    </div>
+
+    <div class="property-hero__panel property-hero__panel--interior is-visible">
+      <div class="property-hero__video-wrap">
+        <video class="property-hero__video" autoplay muted loop playsinline preload="auto">
+          <source src="{{ url_for('static', filename='videos/hero-interior.mp4') }}" type="video/mp4">
+        </video>
+      </div>
+      <div class="property-hero__shade"></div>
+    </div>
+
+  </div>
+
+  <div class="property-hero__divider" aria-hidden="true"></div>
+
+  <div class="property-hero__content">
+    <h1>Find Your Dream Home in Surat</h1>
+    <div class="property-hero__actions">
+      <a href="{{ url_for('public.listings') }}" class="property-hero__btn property-hero__btn--primary">View Listings</a>
+      <a href="{{ url_for('public.sell_property') }}" class="property-hero__btn property-hero__btn--secondary">Sell your property</a>
+    </div>
+  </div>
+
+</section>
+
+<section class="jv-section jv-services">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4 scroll-reveal">
+        <article class="jv-service-card">
+          <div class="jv-service-icon"><i class="bi bi-house-heart"></i></div>
+          <h2 class="jv-service-title">Residential Properties</h2>
+          <p class="jv-service-text">Helping families find their perfect homes — from affordable flats to premium apartments and villas, matched to your lifestyle and budget.</p>
+          <a href="{{ url_for('public.listings') }}?listing_intent=buy" class="jv-link">Explore residential</a>
+        </article>
+      </div>
+      <div class="col-md-4 scroll-reveal">
+        <article class="jv-service-card">
+          <div class="jv-service-icon"><i class="bi bi-building"></i></div>
+          <h2 class="jv-service-title">Commercial Properties</h2>
+          <p class="jv-service-text">Shops, offices, showrooms, and retail spaces at strategic Surat locations for visibility, footfall, and long-term growth.</p>
+          <a href="{{ url_for('public.listings') }}?type=commercial" class="jv-link">Explore commercial</a>
+        </article>
+      </div>
+      <div class="col-md-4 scroll-reveal">
+        <article class="jv-service-card">
+          <div class="jv-service-icon"><i class="bi bi-key"></i></div>
+          <h2 class="jv-service-title">Rent &amp; Investment</h2>
+          <p class="jv-service-text">Rent-ready homes and investment-grade listings with verified details, site visits, and end-to-end advisory support.</p>
+          <a href="{{ url_for('public.listings') }}?listing_intent=rent" class="jv-link">Explore rentals</a>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="jv-section jv-stats-band">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-md-4 scroll-reveal">
+        <div class="jv-stat">
+          <span class="jv-stat-value" data-counter="{{ home_stats.properties }}">{{ home_stats.properties }}</span>
+          <span class="jv-stat-label">Properties Listed</span>
         </div>
       </div>
-      <div class="col-lg-4 d-none d-lg-flex justify-content-center">
-        <div class="hero-property-3d" id="heroProperty3d">
-          <div class="hero-property-3d-frame">
-            <div class="hero-property-3d-stack">
-              <img
-                src="{{ url_for('static', filename='img/hero-property.webp') }}"
-                alt="Premium property in Surat"
-                class="hero-property-3d-img"
-              >
-              <div class="hero-property-3d-shine" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="hero-property-3d-badge">
-            <img src="{{ url_for('static', filename='img/company-logo-mark.webp') }}" alt="{{ company_name }}" class="hero-property-3d-logo">
-          </div>
+      <div class="col-md-4 scroll-reveal">
+        <div class="jv-stat">
+          <span class="jv-stat-value" data-counter="{{ home_stats.clients }}">{{ home_stats.clients }}</span>
+          <span class="jv-stat-label">Clients Served</span>
+        </div>
+      </div>
+      <div class="col-md-4 scroll-reveal">
+        <div class="jv-stat">
+          <span class="jv-stat-value" data-counter="{{ home_stats.years }}">{{ home_stats.years }}</span><span class="jv-stat-suffix">+</span>
+          <span class="jv-stat-label">Years of Experience</span>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="jk-flow">
+<section class="jv-section">
   <div class="container">
-    <h2 class="section-title text-center scroll-reveal">Property Categories</h2>
-    <div class="row g-3 scroll-reveal-stagger">
-      {% for c in categories %}
-      <div class="col-6 col-md-4 col-lg-3">
-        <a class="category-tile" href="{{ url_for('public.listings') }}?type={{ c.name|lower }}">
-          <span>{{ c.name }}</span>
-          <strong>{{ c.count }}</strong>
-        </a>
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6 scroll-reveal">
+        <p class="jv-eyebrow jv-eyebrow--dark">About</p>
+        <h2 class="jv-section-title">A modern living space with trusted guidance.</h2>
+        <p class="jv-body-text">
+          {{ company_name }} delivers transparent, customer-focused real estate services across Surat —
+          whether you are buying, selling, or renting residential and commercial property.
+        </p>
+        <a href="{{ url_for('public.about') }}" class="btn btn-jk-accent mt-2">Learn more</a>
       </div>
+      <div class="col-lg-6 scroll-reveal">
+        <div class="jv-about-visual">
+          <img src="{{ url_for('static', filename='img/founder-photo.webp') }}" alt="JAKKASH team" class="jv-about-photo">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="jv-section jv-section--muted">
+  <div class="container">
+    <div class="text-center mb-4 scroll-reveal">
+      <p class="jv-eyebrow jv-eyebrow--dark">Discover</p>
+      <h2 class="jv-section-title">Discover JAKKASH Spaces</h2>
+      <p class="jv-body-text mx-auto" style="max-width:640px">
+        Curated residential and commercial listings across Surat's most promising neighbourhoods.
+      </p>
+    </div>
+    <div id="jvDiscoverGrid" class="row g-4 jv-discover-grid">
+      {% for p in featured_properties %}
+      <div class="col-md-6 col-lg-4">
+        <article class="jv-property-card property-card">
+          {{ render_listing_media(p, height=240, badge_text='For ' ~ ('Rent' if p.listing_intent == 'rent' else 'Sale')) }}
+          <div class="jv-property-body">
+            <h3 class="jv-property-title">
+              <a href="{{ url_for('public.property_detail', slug=p.slug) }}">{{ p.property_name }}</a>
+            </h3>
+            <p class="jv-property-meta">{{ p.display_type or p.property_type }} · {{ p.area_name }}, Surat</p>
+            <p class="jv-property-price">From ₹{{ "{:,.0f}".format(p.price) }}{% if p.listing_type == 'rent' %}/mo{% endif %}</p>
+            <a href="{{ url_for('public.property_detail', slug=p.slug) }}" class="jv-link">View property</a>
+          </div>
+        </article>
+      </div>
+      {% else %}
+      <div class="col-12 text-center text-muted py-2" id="jvDiscoverLoading">Loading properties…</div>
       {% endfor %}
     </div>
-  </div>
-</section>
-
-<section class="jk-flow jk-flow--dim">
-  <div class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 scroll-reveal">
-      <h2 class="section-title mb-0">Properties Near You</h2>
-      <button id="detectLocationBtn" class="btn btn-jk-outline btn-sm">
-        <i class="bi bi-geo-alt"></i> Allow Location
-      </button>
-    </div>
-    <p id="nearbyStatus" class="text-muted scroll-reveal">
-      Nearby properties are shown only after you allow location access.
-    </p>
-    <div id="nearbyResults" class="row g-4"></div>
-  </div>
-</section>
-
-<section class="jk-flow">
-  <div class="container">
-    <h2 class="section-title text-center scroll-reveal">Why Choose JAKKASH</h2>
-    <div class="row g-4 scroll-reveal-stagger">
-      <div class="col-md-6 col-lg-4"><div class="why-card"><i class="bi bi-shield-check"></i><h5>Trusted Advisory</h5><p>Transparent guidance for every property transaction.</p></div></div>
-      <div class="col-md-6 col-lg-4"><div class="why-card"><i class="bi bi-geo-alt"></i><h5>Surat Expertise</h5><p>Deep local knowledge of prime and emerging areas.</p></div></div>
-      <div class="col-md-6 col-lg-4"><div class="why-card"><i class="bi bi-clipboard-data"></i><h5>Verified Listings</h5><p>Curated properties with structured details and media.</p></div></div>
-      <div class="col-md-6 col-lg-4"><div class="why-card"><i class="bi bi-lightning-charge"></i><h5>Fast Response</h5><p>Dedicated support on call and WhatsApp.</p></div></div>
-      <div class="col-md-6 col-lg-4"><div class="why-card"><i class="bi bi-file-earmark-check"></i><h5>Documentation Help</h5><p>Assistance from inquiry to paperwork completion.</p></div></div>
-      <div class="col-md-6 col-lg-4"><div class="why-card"><i class="bi bi-house-heart"></i><h5>End-to-End Service</h5><p>Site visit planning, negotiation, and closing support.</p></div></div>
+    <div class="text-center mt-4 scroll-reveal">
+      <a href="{{ url_for('public.listings') }}" class="btn btn-jk-outline">View all properties</a>
     </div>
   </div>
 </section>
 
-<section class="jk-flow jk-flow--dim">
+<section class="jv-section">
   <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-3 scroll-reveal">
-      <h2 class="section-title mb-0">Testimonials & Reviews</h2>
-      <a href="{{ url_for('public.testimonials') }}" class="btn btn-jk-outline btn-sm">View All Reviews</a>
+      <h2 class="jv-section-title mb-0">Testimonials &amp; Reviews</h2>
+      <a href="{{ url_for('public.testimonials') }}" class="btn btn-jk-outline btn-sm">View all</a>
     </div>
     <div class="row g-4 scroll-reveal-stagger">
       {% for t in testimonials %}
       <div class="col-md-6 col-lg-4">
-        <article class="testimonial-card h-100">
+        <article class="testimonial-card jv-testimonial h-100">
           <div class="text-warning mb-2">{% for _ in range(t.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}</div>
           <p class="mb-3">"{{ t.review_text }}"</p>
           <strong>{{ t.client_name }}</strong><br><small class="text-muted">{{ t.client_location }}</small>
-          {% if t.comments %}
-          <p class="small text-muted mb-0 mt-2">{{ t.comments|length }} comment(s)</p>
-          {% endif %}
         </article>
       </div>
       {% else %}
@@ -112,5 +180,8 @@
 </section>
 {% endblock %}
 {% block extra_js %}
+<script src="{{ url_for('static', filename='js/property-hero.js') }}"></script>
+<script src="{{ url_for('static', filename='js/listing-media.js') }}"></script>
 <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+<script>document.addEventListener('DOMContentLoaded', () => initListingMedia(document.getElementById('jvDiscoverGrid')));</script>
 {% endblock %}

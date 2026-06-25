@@ -11,6 +11,7 @@ from models import inquiry as inquiry_model
 from models import analytics as analytics_model
 from models import reviews as reviews_model
 from services import recommendation, price_prediction, whatsapp as wa_service
+from services import india_property_predictor
 from services.lead_scoring import increment_lead_signal
 from utils.helpers import format_inr
 from config import COMPANY_NAME, COMPANY_PHONE, COMPANY_WHATSAPP
@@ -18,9 +19,20 @@ from config import COMPANY_NAME, COMPANY_PHONE, COMPANY_WHATSAPP
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 
-def _serialize_property(p):
+def _serialize_property(p, media=None):
     if not p:
         return None
+    images = []
+    videos = []
+    if media:
+        images = [
+            {"file_path": i["file_path"], "is_primary": bool(i.get("is_primary"))}
+            for i in media.get("images", [])
+        ]
+        videos = [
+            {"file_path": v["file_path"], "title": v.get("title")}
+            for v in media.get("videos", [])
+        ]
     return {
         "id": p["id"], "property_name": p["property_name"], "slug": p.get("slug"),
         "property_type": p["property_type"], "area_name": p["area_name"],
@@ -34,7 +46,14 @@ def _serialize_property(p):
         "listing_intent": p.get("listing_intent", "buy"),
         "display_type": p.get("display_type"),
         "address": p.get("address"),
+        "images": images,
+        "videos": videos,
     }
+
+
+def _serialize_properties(props):
+    media_map = prop_model.get_media_bulk([p["id"] for p in props])
+    return [_serialize_property(p, media_map.get(p["id"])) for p in props]
 
 
 def _extract_budget(query):
@@ -347,7 +366,7 @@ def api_properties():
         )
     except Exception:
         pass
-    return jsonify({"success": True, "properties": [_serialize_property(p) for p in props]})
+    return jsonify({"success": True, "properties": _serialize_properties(props)})
 
 
 @api_bp.route("/properties/map")
@@ -360,7 +379,7 @@ def api_map():
 
 @api_bp.route("/properties/<int:pid>/similar")
 def api_similar(pid):
-    return jsonify({"success": True, "properties": [_serialize_property(p) for p in prop_model.similar(pid)]})
+    return jsonify({"success": True, "properties": _serialize_properties(prop_model.similar(pid))})
 
 
 @api_bp.route("/properties/nearby")
@@ -372,9 +391,10 @@ def api_properties_nearby():
     radius_km = request.args.get("radius_km", default=10.0, type=float)
     limit = min(request.args.get("limit", default=8, type=int), 20)
     rows = prop_model.nearby_properties(lat, lng, radius_km=radius_km, limit=limit)
+    media_map = prop_model.get_media_bulk([row["id"] for row in rows])
     serialized = []
     for row in rows:
-        item = _serialize_property(row)
+        item = _serialize_property(row, media_map.get(row["id"]))
         item["distance_km"] = row.get("distance_km")
         serialized.append(item)
     return jsonify({"success": True, "properties": serialized})
@@ -386,7 +406,7 @@ def api_property_suggest():
     if len(query) < 2:
         return jsonify({"success": True, "properties": []})
     props = prop_model.search(keyword=query, limit=6, sort="views")
-    return jsonify({"success": True, "properties": [_serialize_property(p) for p in props]})
+    return jsonify({"success": True, "properties": _serialize_properties(props)})
 
 
 @api_bp.route("/properties/smart-search", methods=["POST"])
@@ -425,7 +445,7 @@ def api_smart_search():
         {
             "success": True,
             "parsed": parsed,
-            "properties": [_serialize_property(p) for p in props],
+            "properties": _serialize_properties(props),
         }
     )
 
@@ -546,7 +566,8 @@ def api_saved():
                WHERE sp.session_id=%s""", (sid,)
         )
         props = [prop_model.get_by_id(r["id"]) for r in rows]
-        return jsonify({"success": True, "properties": [_serialize_property(p) for p in props if p]})
+        props = [p for p in props if p]
+        return jsonify({"success": True, "properties": _serialize_properties(props)})
 
     data = request.get_json() or {}
     pid = data.get("property_id")
@@ -594,8 +615,9 @@ def api_recommendations():
         limit=10,
     )
     recommended = []
+    media_map = prop_model.get_media_bulk([row["id"] for row in recommended_rows])
     for row in recommended_rows:
-        serialized = _serialize_property(row)
+        serialized = _serialize_property(row, media_map.get(row["id"]))
         serialized["match_percentage"] = _match_percentage(row, prefs)
         recommended.append(serialized)
 
@@ -608,9 +630,9 @@ def api_recommendations():
         {
             "success": True,
             "recommended": recommended,
-            "similar": [_serialize_property(p) for p in similar_rows],
-            "recently_viewed": [_serialize_property(p) for p in viewed],
-            "trending": [_serialize_property(p) for p in trending_rows],
+            "similar": _serialize_properties(similar_rows),
+            "recently_viewed": _serialize_properties(viewed),
+            "trending": _serialize_properties(trending_rows),
         }
     )
 
@@ -618,15 +640,28 @@ def api_recommendations():
 @api_bp.route("/predict-price", methods=["POST"])
 def api_predict():
     data = request.get_json() or {}
+    locality = (data.get("area_name") or data.get("locality") or data.get("location_area") or "").strip()
+    city = (data.get("city") or "Surat").strip()
     try:
-        result = price_prediction.predict(
-            data.get("area_name", "Surat"),
-            data.get("bhk", 0),
-            data.get("sq_ft", 1000),
-            data.get("property_type", "flat"),
-        )
+        if locality:
+            result = india_property_predictor.predict_price(
+                city=city,
+                locality=locality,
+                area_sqft=data.get("sq_ft") or data.get("area_sq_ft") or 1000,
+                bhk=data.get("bhk", 0),
+                property_type=data.get("property_type", "apartment"),
+            )
+        else:
+            result = price_prediction.predict(
+                data.get("area_name", "Surat"),
+                data.get("bhk", 0),
+                data.get("sq_ft", 1000),
+                data.get("property_type", "flat"),
+            )
     except ValueError as exc:
         return jsonify({"success": False, "error": str(exc)}), 400
+    except Exception:
+        return jsonify({"success": False, "error": "Unable to predict price right now."}), 500
     return jsonify({"success": True, **result})
 
 
@@ -695,7 +730,7 @@ def api_chat():
         {
             "success": True,
             "reply": reply,
-            "properties": [_serialize_property(p) for p in properties],
+            "properties": _serialize_properties(properties),
             "parsed": parsed,
         }
     )

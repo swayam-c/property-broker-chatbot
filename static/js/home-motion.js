@@ -88,22 +88,4 @@
   );
 
   sections.forEach((section) => sectionObserver.observe(section));
-
-  const nearbyResults = root.querySelector("#nearbyResults");
-  if (!nearbyResults) return;
-
-  const animateNearbyCards = () => {
-    const cols = Array.from(nearbyResults.querySelectorAll(".col-md-6, .col-lg-4")).filter(
-      (col) => !col.classList.contains("is-visible")
-    );
-    if (!cols.length) return;
-
-    cols.forEach((col) => col.classList.add("home-motion-reveal"));
-    revealSequential(cols);
-  };
-
-  animateNearbyCards();
-
-  const nearbyObserver = new MutationObserver(animateNearbyCards);
-  nearbyObserver.observe(nearbyResults, { childList: true });
 })();

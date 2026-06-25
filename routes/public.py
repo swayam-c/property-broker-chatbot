@@ -10,6 +10,22 @@ from models import inquiry as inquiry_model
 from models import submission as submission_model
 from models import reviews as reviews_model
 from utils.helpers import save_upload
+from services import india_property_predictor
+
+
+def _attach_listing_media(properties):
+    if not properties:
+        return properties
+    media_map = prop_model.get_media_bulk([p["id"] for p in properties])
+    for p in properties:
+        media = media_map.get(p["id"], {"images": [], "videos": []})
+        image_paths = [i["file_path"] for i in media.get("images", []) if i.get("file_path")]
+        if p.get("primary_image") and p["primary_image"] not in image_paths:
+            image_paths.insert(0, p["primary_image"])
+        p["listing_images"] = image_paths
+        p["listing_videos"] = [v["file_path"] for v in media.get("videos", []) if v.get("file_path")]
+    return properties
+
 
 public_bp = Blueprint("public", __name__)
 
@@ -35,10 +51,20 @@ def track_visitor():
 
 @public_bp.route("/")
 def home():
+    featured_properties = _attach_listing_media(prop_model.search(limit=9, sort="newest"))
+    home_stats = {"properties": 0, "clients": 0, "years": 10}
+    try:
+        from models import analytics as analytics_model
+        dashboard = analytics_model.dashboard_stats()
+        home_stats["properties"] = int(dashboard.get("total_properties") or 0)
+        home_stats["clients"] = int(dashboard.get("total_inquiries") or 0)
+    except Exception:
+        pass
     return render_template(
         "public/home.html",
-        categories=prop_model.categories_summary(),
         testimonials=reviews_model.list_reviews(limit=6),
+        featured_properties=featured_properties,
+        home_stats=home_stats,
     )
 
 
@@ -139,7 +165,7 @@ def sell_property():
 
         property_status = "sell"
         listing_type = "sale"
-        property_type = (request.form.get("property_type") or "flat").lower()
+        property_type = property_type_raw
         if property_type == "commercial":
             property_type = "shop"
         elif property_type == "apartment":
@@ -151,6 +177,12 @@ def sell_property():
 
         amenities = request.form.getlist("amenities")
         area_name = request.form.get("location_area") or request.form.get("city") or "Surat"
+        property_type_raw = (request.form.get("property_type") or "flat").lower()
+        apartment_number = (request.form.get("apartment_number") or "").strip() or None
+        unit_number = (request.form.get("bungalow_number") or "").strip() or None
+        flat_number = (request.form.get("flat_number") or "").strip() or None
+        if property_type_raw == "apartment":
+            unit_number = flat_number
 
         try:
             area_sq_ft = float(str(request.form.get("area_sq_ft")).replace(",", ""))
@@ -211,7 +243,8 @@ def sell_property():
                     "property_type": request.form.get("property_type"),
                     "property_status": property_status,
                     "bhk": int(request.form.get("bhk") or 0),
-                    "bungalow_number": request.form.get("bungalow_number"),
+                    "bungalow_number": unit_number,
+                    "apartment_number": apartment_number,
                     "area_sq_ft": area_sq_ft,
                     "price": price,
                     "property_address": request.form.get("property_address"),
@@ -245,7 +278,10 @@ def sell_property():
         )
         return redirect(url_for("public.sell_property"))
 
-    return render_template("public/sell_property.html")
+    return render_template(
+        "public/sell_property.html",
+        surat_localities=india_property_predictor.list_surat_localities(),
+    )
 
 
 @public_bp.route("/chatbot")

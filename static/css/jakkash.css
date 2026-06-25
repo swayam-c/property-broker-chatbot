@@ -9,6 +9,9 @@
   --jk-shadow-md: 0 10px 28px rgba(21, 27, 39, 0.1);
   --jk-shadow-lg: 0 18px 44px rgba(21, 27, 39, 0.14);
   --jk-transition: 0.32s ease;
+  --fab-size: 54px;
+  --fab-gap: 12px;
+  --fab-stack-offset: 20px;
 }
 
 .page-enter {
@@ -469,6 +472,284 @@ h1, h2, h3, h4, h5, h6,
 .property-image-wrap {
   overflow: hidden;
 }
+
+/* Listing card photo / video gallery */
+.listing-media {
+  position: relative;
+  height: var(--listing-media-height, 220px);
+  background: #1a1a1a;
+  overflow: hidden;
+}
+
+.listing-media--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #6c757d;
+  color: #fff;
+  font-size: 2.5rem;
+}
+
+.listing-media-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.listing-media-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.listing-media-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.listing-media-video {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: #000;
+}
+
+.listing-media-video.is-active {
+  display: block;
+}
+
+.listing-media-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.listing-media-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+}
+
+.listing-media-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.listing-media-badge--video {
+  background: rgba(247, 148, 51, 0.85);
+}
+
+.listing-media-tabs {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.listing-media-tab {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.listing-media-tab.is-active {
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.listing-media-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  border: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.listing-media:hover .listing-media-nav {
+  opacity: 1;
+}
+
+.listing-media-prev { left: 8px; }
+.listing-media-next { right: 8px; }
+
+.listing-media-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+
+.listing-media-dot {
+  width: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+.listing-media-dot.is-active {
+  background: var(--jk-orange, #f79433);
+  transform: scale(1.15);
+}
+
+.list-mode .listing-media {
+  height: 100%;
+  min-height: 200px;
+}
+
+.list-mode .property-card {
+  display: grid;
+  grid-template-columns: minmax(240px, 34%) 1fr;
+}
+
+/* Sell property AI price panel */
+.sell-ai-price-panel {
+  border: 1px solid rgba(247, 148, 51, 0.28);
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+  background: linear-gradient(135deg, rgba(247, 148, 51, 0.08), rgba(26, 26, 26, 0.03));
+  box-shadow: 0 10px 28px rgba(247, 148, 51, 0.12);
+}
+
+.sell-ai-price-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.sell-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8d4f10;
+}
+
+.sell-ai-locality {
+  font-size: 0.92rem;
+  color: #6b7280;
+}
+
+.sell-ai-price-panel__body {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sell-ai-label {
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.sell-ai-value {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.sell-ai-sub {
+  font-size: 0.88rem;
+  color: #6b7280;
+}
+
+.sell-ai-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(90px, 1fr));
+  gap: 0.75rem;
+}
+
+.sell-ai-meta span {
+  display: block;
+  font-size: 0.72rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sell-ai-meta strong {
+  font-size: 0.95rem;
+  color: #1a1a1a;
+}
+
+.sell-ai-bar {
+  margin-top: 1rem;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(247, 148, 51, 0.15);
+  overflow: hidden;
+}
+
+.sell-ai-bar__fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f79433, #df7d1f);
+  transition: width 0.6s ease;
+}
+
+.sell-ai-loading {
+  display: flex;
+  align-items: center;
+  color: #6b7280;
+  font-size: 0.92rem;
+  padding: 0.5rem 0;
+}
+
+.listing-media-badges .jv-property-badge {
+  position: static;
+  margin-left: auto;
+}
+
 .property-card img {
   height: 220px;
   object-fit: cover;
@@ -1304,28 +1585,84 @@ body.drawer-open {
   background: #fff;
 }
 
-.whatsapp-float {
+.fab-stack {
   position: fixed;
   right: 20px;
-  bottom: 20px;
-  width: 54px;
-  height: 54px;
+  bottom: var(--fab-stack-offset);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fab-gap);
+  z-index: 1060;
+}
+
+.chatbot-float,
+.whatsapp-float {
+  position: relative;
+  width: var(--fab-size);
+  height: var(--fab-size);
   border-radius: 50%;
-  background: #25d366;
-  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  box-shadow: 0 12px 28px rgba(37, 211, 102, 0.38);
-  font-size: 1.6rem;
-  z-index: 1060;
-  transition: transform var(--jk-transition), box-shadow var(--jk-transition);
+  font-size: 1.55rem;
+  transition: transform var(--jk-transition), box-shadow var(--jk-transition), filter var(--jk-transition);
 }
-.whatsapp-float:hover {
+
+.chatbot-float {
+  background:
+    linear-gradient(145deg, var(--jk-black) 0%, #3a3a44 52%, #2a241c 100%);
+  color: #fff;
+  border: 2px solid rgba(247, 148, 51, 0.55);
+  box-shadow:
+    0 12px 28px rgba(21, 27, 39, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 1px 0 rgba(255, 255, 255, 0.12) inset;
+}
+.chatbot-float::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, rgba(247, 148, 51, 0.35) 0%, transparent 58%);
+  pointer-events: none;
+}
+.chatbot-float i {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+.chatbot-float:hover,
+.chatbot-float:focus-visible {
+  transform: translateY(-3px) scale(1.04);
+  color: #fff;
+  border-color: rgba(247, 148, 51, 0.85);
+  box-shadow:
+    0 16px 34px rgba(247, 148, 51, 0.32),
+    0 12px 28px rgba(21, 27, 39, 0.24),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  filter: brightness(1.06);
+}
+.chatbot-float:focus-visible {
+  outline: 2px solid var(--jk-orange);
+  outline-offset: 3px;
+}
+
+.whatsapp-float {
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(37, 211, 102, 0.38);
+}
+.whatsapp-float:hover,
+.whatsapp-float:focus-visible {
   transform: translateY(-3px) scale(1.04);
   box-shadow: 0 16px 34px rgba(37, 211, 102, 0.45);
   color: #fff;
+}
+.whatsapp-float:focus-visible {
+  outline: 2px solid #25d366;
+  outline-offset: 3px;
 }
 
 .quick-inquiry-toggle {
@@ -1350,7 +1687,7 @@ body.drawer-open {
 .quick-inquiry-panel {
   position: fixed;
   right: 20px;
-  bottom: 84px;
+  bottom: calc(var(--fab-stack-offset) + var(--fab-size) * 2 + var(--fab-gap) + 12px);
   width: min(360px, calc(100vw - 30px));
   background: #fff;
   border: 1px solid #ececf0;
@@ -1411,16 +1748,18 @@ body.drawer-open {
   }
   .list-mode .property-card { grid-template-columns: 1fr; }
   .chat-form { grid-template-columns: 1fr; }
-  .quick-inquiry-toggle {
-    right: 14px;
-    bottom: 84px;
-  }
-  .whatsapp-float {
+  .fab-stack {
     right: 14px;
     bottom: 16px;
+    --fab-stack-offset: 16px;
+    --fab-gap: 10px;
+  }
+  .quick-inquiry-toggle {
+    right: 14px;
+    bottom: calc(16px + var(--fab-size) * 2 + var(--fab-gap) + 14px);
   }
   .quick-inquiry-panel {
     right: 14px;
-    bottom: 140px;
+    bottom: calc(16px + var(--fab-size) * 2 + var(--fab-gap) + 72px);
   }
 }

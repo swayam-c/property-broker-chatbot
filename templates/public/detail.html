@@ -1,4 +1,4 @@
-﻿{% extends "public/base.html" %}
+{% extends "public/base.html" %}
 {% block title %}{{ property.property_name }} - {{ company_name }}{% endblock %}
 {% block content %}
 <div class="container py-5 detail-page jk-flow" data-property-id="{{ property.id }}">
@@ -49,7 +49,7 @@
       <div class="mb-3">
         <h6 class="mb-2">Amenities</h6>
         {% for a in property.amenities %}
-        <span class="badge badge-amenity me-1 mb-1">{{ a }}</span>
+        <span class="badge bg-light text-dark border me-1 mb-1">{{ a }}</span>
         {% endfor %}
       </div>
       {% endif %}

@@ -26,6 +26,9 @@ def _ensure_schema():
     if _schema_checked:
         return
     _schema_checked = True
+    from database.db import get_connection, use_sqlite
+
+    get_connection()
     if use_sqlite():
         cols = {str(row.get("name", "")).lower() for row in query_all("PRAGMA table_info(properties)")}
         if "owner_admin_id" not in cols:
@@ -346,6 +349,32 @@ def get_media(pid):
             "SELECT * FROM property_documents WHERE property_id=%s ORDER BY uploaded_at DESC", (pid,)
         ),
     }
+
+
+def get_media_bulk(pids):
+    _ensure_schema()
+    ids = [int(x) for x in pids if x]
+    if not ids:
+        return {}
+    placeholder = ",".join(["%s"] * len(ids))
+    images = query_all(
+        f"""SELECT property_id, file_path, is_primary, sort_order
+            FROM property_images WHERE property_id IN ({placeholder})
+            ORDER BY property_id, sort_order, is_primary DESC""",
+        tuple(ids),
+    )
+    videos = query_all(
+        f"""SELECT property_id, file_path, title, sort_order
+            FROM property_videos WHERE property_id IN ({placeholder})
+            ORDER BY property_id, sort_order""",
+        tuple(ids),
+    )
+    media_map = {pid: {"images": [], "videos": []} for pid in ids}
+    for row in images:
+        media_map.setdefault(row["property_id"], {"images": [], "videos": []})["images"].append(row)
+    for row in videos:
+        media_map.setdefault(row["property_id"], {"images": [], "videos": []})["videos"].append(row)
+    return media_map
 
 
 def add_image(pid, path, is_primary=False, sort_order=0):

@@ -1,12 +1,7 @@
+{% from "public/_listing_media.html" import render_listing_media %}
 <div class="col-md-6 col-lg-4">
   <div class="card property-card">
-    {% if p.primary_image %}
-    <div class="property-image-wrap">
-      <img src="{{ url_for('uploads', filename=p.primary_image) }}" alt="{{ p.property_name }}">
-    </div>
-    {% else %}
-    <div class="property-image-wrap bg-secondary d-flex align-items-center justify-content-center" style="height:220px"><i class="bi bi-building text-white fs-1"></i></div>
-    {% endif %}
+    {{ render_listing_media(p) }}
     <div class="card-body">
       <div class="d-flex flex-wrap gap-2 mb-2">
         <span class="badge badge-type text-uppercase">{{ p.display_type or p.property_type }}</span>

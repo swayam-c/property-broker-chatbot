@@ -96,6 +96,8 @@ def _ensure_schema():
             execute("ALTER TABLE owner_submissions ADD COLUMN reviewed_at TEXT")
         if "review_note" not in cols:
             execute("ALTER TABLE owner_submissions ADD COLUMN review_note TEXT")
+        if "apartment_number" not in cols:
+            execute("ALTER TABLE owner_submissions ADD COLUMN apartment_number TEXT")
         return
 
     cols = {str(row.get("Field", "")).lower() for row in query_all("SHOW COLUMNS FROM owner_submissions")}
@@ -107,6 +109,8 @@ def _ensure_schema():
         execute("ALTER TABLE owner_submissions ADD COLUMN reviewed_at TIMESTAMP NULL")
     if "review_note" not in cols:
         execute("ALTER TABLE owner_submissions ADD COLUMN review_note TEXT")
+    if "apartment_number" not in cols:
+        execute("ALTER TABLE owner_submissions ADD COLUMN apartment_number VARCHAR(80)")
 
 
 def _decode_json(raw):
@@ -148,10 +152,10 @@ def create_submission(data):
     return execute(
         """INSERT INTO owner_submissions (
            property_id, owner_name, owner_mobile, owner_alt_mobile, owner_email, owner_address,
-           property_title, property_type, property_status, bhk, bungalow_number,
+           property_title, property_type, property_status, bhk, bungalow_number, apartment_number,
            area_sq_ft, price, property_address, city, location_area, description,
            amenities_json, listing_intent, images_json, videos_json, status, owner_admin_id
-        ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+        ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
         (
             data.get("property_id"),
             data["owner_name"],
@@ -164,6 +168,7 @@ def create_submission(data):
             data.get("property_status", "buy"),
             int(data.get("bhk") or 0),
             data.get("bungalow_number"),
+            data.get("apartment_number"),
             float(data.get("area_sq_ft") or 0),
             float(data.get("price") or 0),
             data["property_address"],
