@@ -11,6 +11,7 @@ uploads/properties/*
 !uploads/properties/.gitkeep
 ml/*.pkl
 .mysql-data/
+.mysql84-alt/
 .mysql84-alt2/
 .mysql84-instance/
 .mysql84-undo/
